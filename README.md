@@ -7,11 +7,15 @@
 2. Tab Actions > Build APK Epin (berjalan otomatis setelah unggah, atau klik Run workflow).
 3. Unduh artifact `epin-apk`, ekstrak, pasang `app-debug.apk` (izinkan sumber tidak dikenal).
 
+## Kendali HP
+Aplikasi ini hanya memberi perintah suara. Yang mengendalikan HP adalah aplikasi E-Pin (Pengaturan > Kendali HP),
+lewat Apps Script. Hubungkan aplikasi ini ke akun E-Pin di Pengaturan > Lainnya.
+
 ## Pertama kali dibuka
 1. Izinkan mikrofon.
 2. Catat kode aktivasi, lalu tambahkan sebagai perangkat baru di xiaozhi.me.
    Atur bahasa agen ke Indonesia.
-3. Setelah jam tampil, klik tombol 1 dan bicara.
+3. Setelah karakter tampil, ketuk **Bicara**. Agar cukup dipanggil namanya: Pengaturan > Suara & panggilan > Panggil nama.
 
 ## Perintah suara (contoh)
 "Buka game dino" · "Putar radio" · "Matikan radio" · "Nyalakan lampu" · "Volume 50"

@@ -1,5 +1,11 @@
 plugins { id 'com.android.application' }
 
+// Berkas versi lama (kendali HP sudah pindah ke aplikasi E-Pin) dibuang agar tidak ikut terbangun
+['Activity', 'Akses', 'Boot', 'Filter', 'Foto', 'Kontrol', 'Notif', 'Perintah', 'Service', 'Tile'].each {
+    file("src/main/java/id/epin/app/Hp${it}.java").delete()
+}
+['src/main/res/values/hp_strings.xml', 'src/main/res/xml/hp_akses.xml', 'src/standar/AndroidManifest.xml'].each { file(it).delete() }
+
 android {
     namespace 'id.epin.app'
     compileSdk 34
@@ -7,8 +13,8 @@ android {
         applicationId 'id.epin.app'
         minSdk 29
         targetSdk 34
-        versionCode 4
-        versionName '2.0'
+        versionCode 6
+        versionName '4.0'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
