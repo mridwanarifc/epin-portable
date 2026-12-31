@@ -15,12 +15,26 @@ public final class HpPanggil {
         String n = huruf(nama).replace(" ", "");
         if (n.isEmpty()) return false;
         String[] kata = huruf(ucapan).split(" ");
+        int jumlah = huruf(nama).split(" ").length;
         for (int i = 0; i < kata.length; i++) {
             if (mirip(kata[i], n)) return true;
             // "e pin" terdengar sebagai dua kata
             if (i + 1 < kata.length && kata[i].length() <= 2 && mirip(kata[i] + kata[i + 1], n)) return true;
+            // nama lebih dari satu kata, mis. "Kak Epin" atau "Mbak Rina" (juga "kak e pin")
+            if (jumlah > 1 && (gabungan(kata, i, jumlah, n, false) || gabungan(kata, i, jumlah + 1, n, true))) return true;
         }
         return false;
+    }
+
+    private static boolean gabungan(String[] kata, int mulai, int banyak, String n, boolean adaPotongan) {
+        if (mulai + banyak > kata.length) return false;
+        StringBuilder s = new StringBuilder();
+        boolean pendek = false;
+        for (int i = mulai; i < mulai + banyak; i++) {
+            s.append(kata[i]);
+            pendek |= kata[i].length() <= 2;
+        }
+        return (!adaPotongan || pendek) && mirip(s.toString(), n);
     }
 
     // Sama, atau beda satu huruf tanpa memendek (agar "pin" tidak memanggil "Epin")
