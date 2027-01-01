@@ -57,6 +57,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private SharedPreferences prefs;
     private PermissionRequest pendingPermission;
+    private PermissionRequest izinKamera;
+    private volatile boolean tampak;
     private WebSocket socket;
     private volatile int socketId;
     private MediaPlayer player;
@@ -150,6 +152,14 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     if (!HOST.equals(request.getOrigin().getHost())) {
                         request.deny();
+                    } else if (java.util.Arrays.asList(request.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
+                        // Izin kamera baru diminta saat pertama kali memotret
+                        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                            request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                        } else {
+                            izinKamera = request;
+                            requestPermissions(new String[]{Manifest.permission.CAMERA}, 2);
+                        }
                     } else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                         request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
                     } else {
@@ -220,6 +230,16 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        if (code == 2) {
+            if (izinKamera == null) return;
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+                izinKamera.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            } else {
+                izinKamera.deny();
+            }
+            izinKamera = null;
+            return;
+        }
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) SuaraService.mulaiDariLayar(this);
         if (pendingPermission == null) return;
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
@@ -321,6 +341,46 @@ public class MainActivity extends Activity {
                                 data = safe.toString().getBytes(StandardCharsets.UTF_8);
                             }
                             done(id, r.code(), data);
+                        } catch (Exception e) {
+                            done(id, 0, new byte[0]);
+                        }
+                    }
+                });
+            } catch (Exception e) {
+                done(id, 0, new byte[0]);
+            }
+        }
+
+        /** Apakah layar aplikasi sedang terbuka; kamera tidak dipakai dari latar belakang. */
+        @JavascriptInterface
+        public boolean terlihat() {
+            return tampak;
+        }
+
+        /** Kirim foto ke layanan penglihatan Xiaozhi, dengan format yang sama seperti perangkat ESP32. */
+        @JavascriptInterface
+        public void vision(int id, String url, String token, String question, String jpeg) {
+            try {
+                Request.Builder b = new Request.Builder().url(url)
+                        .header("Device-Id", deviceId)
+                        .header("Client-Id", clientId);
+                if (!token.isEmpty()) b.header("Authorization", "Bearer " + token);
+                RequestBody isi = new okhttp3.MultipartBody.Builder()
+                        .setType(okhttp3.MultipartBody.FORM)
+                        .addFormDataPart("question", question)
+                        .addFormDataPart("file", "camera.jpg", RequestBody.create(
+                                MediaType.get("image/jpeg"), Base64.decode(jpeg, Base64.DEFAULT)))
+                        .build();
+                http.newCall(b.post(isi).build()).enqueue(new Callback() {
+                    @Override
+                    public void onFailure(Call call, IOException e) {
+                        done(id, 0, new byte[0]);
+                    }
+
+                    @Override
+                    public void onResponse(Call call, Response response) {
+                        try (Response r = response) {
+                            done(id, r.code(), r.body().bytes());
                         } catch (Exception e) {
                             done(id, 0, new byte[0]);
                         }
@@ -464,7 +524,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        tampak = true;
+    }
+
+    @Override
     protected void onStop() {
+        tampak = false;
         // Percakapan hanya dihentikan jika tidak diizinkan berjalan di latar
         if (!SuaraService.jalan(this) || SuaraService.dijeda(this)) jeda();
         super.onStop();
