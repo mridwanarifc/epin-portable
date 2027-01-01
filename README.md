@@ -26,3 +26,9 @@ lewat Apps Script. Hubungkan aplikasi ini ke akun E-Pin di Pengaturan > Lainnya.
 - E-Pin memakai data asli.
 - APK debug ditandatangani kunci baru di setiap build. Untuk memasang versi baru, hapus yang lama dulu;
   aktivasi dan sambungan E-Pin perlu diulang.
+
+## Kamera
+
+Ucapkan misalnya "Epin, lihat ini apa?" atau "bacakan tulisan ini". Aplikasi memotret (kamera belakang, atau depan jika diminta),
+mengirim foto ke layanan penglihatan Xiaozhi, lalu membacakan jawabannya. Foto tidak disimpan di HP.
+Kamera hanya bekerja saat aplikasi terbuka di layar; izinnya diminta saat pertama kali dipakai.
